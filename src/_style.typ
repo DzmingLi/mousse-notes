@@ -1,6 +1,7 @@
 /// Styles for paged documents
 
 #import "_constants.typ": *
+#import "@preview/cuti:0.4.0": show-cn-fakebold
 
 /// Math element style
 #let _style-math(body) = {
@@ -49,10 +50,11 @@
 }
 
 /// Paragraph & body text style
-#let _style-body(body) = {
+#let _style-body(body) = context {
+  let chinese = text.lang == "zh"
   set text(font: FONTS.body)
   set par(
-    first-line-indent: (amount: INDENT, all: false),
+    first-line-indent: (amount: if chinese { 2em } else { INDENT }, all: chinese),
     justify: true,
     spacing: SPACING,
     leading: LEADING,
@@ -164,7 +166,7 @@
   // Styles for all headings
   show heading: it => {
     set text(
-      font: FONTS.at("heading"),
+      font: FONTS.heading,
       hyphenate: false,
       weight: "regular",
     )
@@ -420,6 +422,7 @@
 /// Main style entry point
 #let style(body) = {
   show: _style-body
+  show: show-cn-fakebold
   show: _style-heading
   show: _style-code
   show: _style-figures

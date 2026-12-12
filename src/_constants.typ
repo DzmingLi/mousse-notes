@@ -12,8 +12,8 @@
 #let SPACING = LEADING
 
 #let FONTS = (
-  body: "New Computer Modern",
-  heading: "New Computer Modern",
+  body: ("New Computer Modern", "SimSun", "Noto Serif CJK SC"),
+  heading: ("New Computer Modern", "SimHei", "Noto Sans CJK SC"),
   math: "New Computer Modern Math",
 )
 
