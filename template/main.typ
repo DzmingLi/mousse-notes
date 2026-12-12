@@ -3,7 +3,7 @@
 #set document(title: [计算机系统讲义], author: "作者姓名")
 #set text(lang: "zh")
 #set page(paper: "us-letter")
-#show: style
+#show: style.with(chapter-outline: true)
 
 #title-page()
 

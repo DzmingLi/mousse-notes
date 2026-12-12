@@ -1,7 +1,27 @@
 #import "constants.typ": FONTS, LEADING
 
+/// A local table of contents for the sections between two chapter headings.
+#let chapter-contents(chapter) = context {
+  let start = chapter.location()
+  let next = query(heading.where(level: 1).after(start, inclusive: false)).first(default: none)
+  let sections = heading.where(level: 2, outlined: true).after(start)
+  if next != none {
+    sections = sections.before(next.location())
+  }
+  if query(sections).len() == 0 {
+    return
+  }
+
+  set text(font: FONTS.body, size: 10pt, weight: "regular")
+  set par(first-line-indent: 0pt, justify: false)
+  v(1em, weak: true)
+  align(center, block(width: 72%, align(left,
+    outline(title: none, target: sections, indent: 0pt),
+  )))
+}
+
 /// Section heading style
-#let heading-style(body) = {
+#let heading-style(body, chapter-outline: false) = {
   // Match the hierarchy of 11 pt lecture notes, with upright numbering.
   let heading-func = (size, above, below, it) => {
     set text(size: size)
@@ -44,6 +64,9 @@
           ]
         },
     )
+    if chapter-outline {
+      chapter-contents(it)
+    }
     v(LEADING * 4, weak: true)
   }
 

@@ -17,6 +17,8 @@ typst compile main.typ
 
 在 `main.typ` 里设置 `document.title` 和 `document.author`，用 `=` 开始一章，用 `==` 开始一节。已有文档可以导入 `style` 和 `title-page`，用 `#show: style` 应用版式，用 `#title-page()` 生成封面。`epigraph` 可用于章首题辞。
 
+新建的讲义默认在每章开头列出本章的二级标题及页码，点目录条目可跳转。已有文档可用 `#show: style.with(chapter-outline: true)` 开启。没有二级标题的章会跳过目录。
+
 中文正文优先使用 SimSun，中文标题优先使用 SimHei。安装 Noto Serif CJK SC 和 Noto Sans CJK SC 可提供回退。数学和西文使用 New Computer Modern 系列。
 
 ## 来源与许可

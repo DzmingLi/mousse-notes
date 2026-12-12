@@ -7,10 +7,10 @@
 #import "epigraph.typ": epigraph
 
 /// Apply the print template to a document.
-#let style(body) = {
+#let style(body, chapter-outline: false) = {
   show: body-style
   show: show-cn-fakebold
-  show: heading-style
+  show: heading-style.with(chapter-outline: chapter-outline)
   show: code-style
   show: figure-style
   show: page-style
