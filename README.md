@@ -1,36 +1,24 @@
-**Mousse notes** is a [Typst](https://typst.app) template for taking course notes, inspired by old-ish math books.
+# DZ Lecture Notes
 
-<picture>
-  <img src="thumbnail_pages.png" alt="A screenshot of the first two pages of a Mousse notes chapter.">
-</picture>
+`dz-lecture-notes` 是用于排版中文和英文讲义的 Typst 纸版模板。它提供章首页、带章名和页码的页眉、中文段首缩进，以及公式、图表和脚注样式。
 
-## Getting Started
+![章首页预览](thumbnail.png)
 
-On the Typst web app, use "Start from template" and select this template to
-create a new file with Mousse. For the Typst CLI, run
+## 创建讲义
 
+在仓库根目录运行下面的命令。
+
+```sh
+./scripts/package @local
+typst init @local/dz-lecture-notes:0.1.0 my-notes
+cd my-notes
+typst compile main.typ
 ```
-typst init @preview/mousse-notes dir
-```
 
-to create a Mousse notes directory.
+在 `main.typ` 里设置 `document.title` 和 `document.author`，用 `=` 开始一章，用 `==` 开始一节。已有文档可以导入 `style` 和 `title-page`，用 `#show: style` 应用版式，用 `#title-page()` 生成封面。`epigraph` 可用于章首题辞。
 
-## Documentation
+中文正文优先使用 SimSun，中文标题优先使用 SimHei。安装 Noto Serif CJK SC 和 Noto Sans CJK SC 可提供回退。数学和西文使用 New Computer Modern 系列。
 
-The documentation for this package is included directly in the template. See
-`template/main.typ`, or instantiate the template to see how to use this
-package.
+## 来源与许可
 
-### Development
-
-To install this package for development, install Typst,
-[Just](https://github.com/casey/just), `optipng`, and ImageMagick.
-Clone this git repository, then use `just install` to install the
-package to the `@local` namespace.
-
-Alternatively, use `git worktree add` to create a worktree at
-`~/.local/share/typst/packages/local/mousse-notes`.
-
-Run `just thumbnail` to generate thumbnails for the docs. To make a
-release, make a `vx.x.x` version tag and push it to GitHub. Regenerate
-the fine-grained personal access token (under Credentials on GitHub)
+模板由 [Mousse Notes](https://github.com/dogeystamp/mousse-notes) 的代码演变而来，采用 MIT-0 许可。详见 [LICENSE](LICENSE)。

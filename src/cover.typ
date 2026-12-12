@@ -1,4 +1,4 @@
-#import "_constants.typ": FONTS
+#import "constants.typ": FONTS
 
 #let _fit(min: 2em, max: 4em, max-ratio: 100%, body) = layout(size => {
   let fits(it) = {
@@ -67,7 +67,7 @@
     }
   })
 
-  [#v(0em) <__mousse_title_page>]
+  [#v(0em) <__dz_notes_cover>]
 
   pagebreak()
 }

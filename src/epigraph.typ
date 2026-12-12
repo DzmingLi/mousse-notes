@@ -1,6 +1,6 @@
 /// Epigraphs / inspirational chapter quotes
 
-#import "_constants.typ": LEADING
+#import "constants.typ": LEADING
 
 /// Chapter beginning epigraph / inspirational quote.
 ///

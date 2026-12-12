@@ -1,26 +1,15 @@
-# for a description of available keys, see https://github.com/typst/packages/?tab=readme-ov-file#package-format
-
 [package]
-name = "mousse-notes"
-version = "2.0.1"
+name = "dz-lecture-notes"
+version = "0.1.0"
 entrypoint = "src/lib.typ"
-authors = ["dogeystamp <dogeystamp@disroot.org>"]
+authors = ["Dzming Li <i@dzming.li>"]
 license = "MIT-0"
-description = "Elegant lecture notes inspired by old math books."
-repository = "https://github.com/dogeystamp/mousse-notes"
-keywords = []
+description = "A print template for Chinese and English lecture notes."
+repository = "https://github.com/DzmingLi/mousse-notes"
 categories = ["book"]
 disciplines = ["computer-science", "mathematics"]
 compiler = "0.13.1"
-exclude = [
-  ".github",
-  "doc",
-  "scripts",
-  "tests",
-  ".typstignore",
-  "Justfile",
-  "thumbnail_pages.png"
-]
+exclude = ["doc", "scripts", ".typstignore", "Justfile"]
 
 [template]
 path = "template"

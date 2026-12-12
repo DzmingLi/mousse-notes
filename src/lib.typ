@@ -1,6 +1,26 @@
-/// Main entry point re-exporting the public interface of this library.
+#import "@preview/cuti:0.4.0": show-cn-fakebold
+#import "content.typ": figure-flow, figure-style, math-style
+#import "layout.typ": heading-style, page-style
+#import "typography.typ": body-style, code-style, link-style
 
-#import "_style.typ": style
-#import "_title_page.typ": title-page
-#import "_theorems.typ": corollary, definition, example, lemma, proof, proposition, remark, solution, theorem, thm-env
-#import "_epigraph.typ": epigraph
+#import "cover.typ": title-page
+#import "epigraph.typ": epigraph
+
+/// Apply the print template to a document.
+#let style(body) = {
+  show: body-style
+  show: show-cn-fakebold
+  show: heading-style
+  show: code-style
+  show: figure-style
+  show: page-style
+  show: link-style
+  show: math-style
+
+  show heading.where(level: 1): it => {
+    counter(footnote).update(0)
+    it
+  }
+
+  figure-flow(body)
+}
