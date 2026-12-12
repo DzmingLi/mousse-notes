@@ -11,7 +11,7 @@
   }
 
   show math.equation.where(block: true): it => {
-    set block(breakable: true)
+    set block(breakable: true, above: 11pt, below: 11pt)
     it
   }
 
@@ -52,12 +52,13 @@
 /// Paragraph & body text style
 #let _style-body(body) = context {
   let chinese = text.lang == "zh"
-  set text(font: FONTS.body)
+  let body-leading = 2.6pt
+  set text(font: FONTS.body, top-edge: 0.8em, bottom-edge: -0.2em)
   set par(
     first-line-indent: (amount: if chinese { 2em } else { INDENT }, all: chinese),
     justify: true,
-    spacing: SPACING,
-    leading: LEADING,
+    spacing: body-leading,
+    leading: body-leading,
   )
 
   // Lists
@@ -165,6 +166,8 @@
 
   // Styles for all headings
   show heading: it => {
+    // Chapter openings retain the stock text metrics rather than the body grid.
+    set text(top-edge: "cap-height", bottom-edge: "baseline") if it.level == 1
     set text(
       font: FONTS.heading,
       hyphenate: false,
@@ -199,77 +202,43 @@
   body
 }
 
-#let _footer = context {
-  let current-chapter = query(selector(heading.where(level: 1)).before(here())).at(-1, default: none)
-  let is-chapter-heading = current-chapter != none and current-chapter.location().page() == here().page()
-
-  if not is-chapter-heading {
-    return
-  }
-
-  let page = counter(page).display()
-  set text(size: 9pt)
-  place(center + horizon, page)
-}
-
 #let _header = context {
-  let page_num = counter(page).get().at(0)
-  let title-page = query(label("__mousse_title_page")).at(0, default: none)
-  if title-page != none and title-page.location().page() == here().page() {
+  let location = here()
+  let physical-page = location.page()
+  let cover = query(<__mousse_title_page>).first(default: none)
+  if cover != none and cover.location().page() == physical-page {
     return
   }
 
-  let sec-right-after = query(selector(heading.where(level: 2)).after(here())).at(0, default: none)
-  let sec-right-before = query(selector(heading.where(level: 2)).before(here())).at(-1, default: none)
-
-  let current-chapter = query(selector(heading.where(level: 1)).before(here())).at(-1, default: none)
-  let chapter-right-after = query(selector(heading.where(level: 1)).after(here())).at(0, default: none)
-
-  let current-sec = if sec-right-after != none and sec-right-after.location().page() == here().page() {
-    sec-right-after
+  let chapters = selector(heading.where(level: 1))
+  let upcoming = query(chapters.after(location)).first(default: none)
+  let chapter = if upcoming != none and upcoming.location().page() == physical-page {
+    upcoming
   } else {
-    sec-right-before
+    query(chapters.before(location)).last(default: none)
   }
 
-  let is-chapter-heading = chapter-right-after != none and chapter-right-after.location().page() == here().page()
-
-  if is-chapter-heading {
-    return
-  }
-
-  let page = counter(page).display()
-  let chap = if current-chapter != none {
-    smallcaps(current-chapter.body)
-  }
-  let chap_num = if current-chapter != none and current-chapter.numbering != none [
-    chap. #numbering(current-chapter.numbering, ..counter(heading).at(current-chapter.location()))
-  ]
-
-  let sec_num = if current-sec != none and current-sec.numbering != none [
-    sec. #numbering(current-sec.numbering, ..counter(heading).at(current-sec.location()))
-  ]
-
-  set text(size: 9pt)
-
-  if calc.even(page_num) {
-    place(left + horizon, page)
-    place(center + horizon, smallcaps(document.title))
-    if not is-chapter-heading {
-      place(right + horizon, smallcaps(chap_num))
-    }
-  } else {
-    if not is-chapter-heading {
-      place(left + horizon, smallcaps(sec_num))
-      place(center + horizon, chap)
-    }
-    place(right + horizon, page)
-  }
+  set text(font: FONTS.body, size: 11pt, weight: "regular")
+  let title = if chapter != none { text(font: FONTS.heading, chapter.body) } else { [] }
+  let number = counter(page).display()
+  let even = calc.even(physical-page)
+  let columns = if even { (auto, 1fr) } else { (1fr, auto) }
+  let cells = if even { (number, title) } else { (title, number) }
+  place(bottom, stack(
+    spacing: 2pt,
+    grid(columns: columns, column-gutter: 1em, align: (left, right), ..cells),
+    line(length: 100%, stroke: 0.4pt),
+  ))
 }
 
-/// Page header and footer style
-#let _style-header-footer(it) = {
-  set page(footer: _footer, header: _header)
-  it
+#let _style-running-header(body) = {
+  set page(
+    margin: (bottom: 7%),
+    header: _header,
+    header-ascent: 22pt,
+    footer: none,
+  )
+  body
 }
 
 /// Check if an element is a theorem environment.
@@ -359,7 +328,6 @@
   }
 
   for (idx, it) in rest.children.enumerate() {
-    let is-block-math = it.func() == math.equation and it.block
     let is-figure = it.func() == figure
     let is-space = it.func() == space
     let is-thm-environment = _is-thm-block(it)
@@ -385,9 +353,8 @@
 
     let zero-width-space = "​"
 
-    if (is-block-math or is-figure) {
-      // separate the equation from the prior paragraph without breaking the
-      // paragraph
+    if is-figure {
+      // Separate the figure from the prior paragraph without breaking it.
       v(LEADING / 4, weak: true)
       // prevent math block from breaking the paragraph
       box(width: 100%, it)
@@ -426,7 +393,7 @@
   show: _style-heading
   show: _style-code
   show: _style-figures
-  show: _style-header-footer
+  show: _style-running-header
   show: _style-link
   show: _style-math
 
