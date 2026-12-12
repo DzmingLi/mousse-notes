@@ -110,31 +110,20 @@
 
 /// Section heading style
 #let _style-heading(body) = {
-  // Generic section header function
-  let heading-func = (body-fmt: emph, use-line: false, it) => {
-    set text(weight: "regular")
+  // Match the hierarchy of 11 pt lecture notes, with upright numbering.
+  let heading-func = (size, above, below, it) => {
+    set text(size: size)
+    set par(first-line-indent: 0pt, justify: false)
     block(
       sticky: true,
+      above: above,
+      below: below,
       {
         if it.numbering != none and it.outlined {context {
-          emph(text(size: 0.8em, counter(heading).display(it.numbering)))
-          "."
-          h(0.5em)
+          counter(heading).display(it.numbering)
+          h(1em)
         }}
-        body-fmt(it.body)
-        if use-line {
-          show: box.with(width: 1fr)
-          show: align.with(right)
-          line(
-            length: 100% - 0.8em,
-            start: (0%, -0.225em),
-            stroke: (
-              paint: black,
-              cap: "round",
-              thickness: 0.75pt,
-            ),
-          )
-        }
+        it.body
       },
     )
   }
@@ -143,20 +132,22 @@
   // Chapter
   show heading.where(level: 1): it => {
     pagebreak(weak: true)
+    set align(center)
     set par(first-line-indent: 0.0em, justify: false)
     set text(hyphenate: false)
     block(
-      inset: (left: -0.2em),
+      width: 100%,
       height: auto,
       {
-        set text(size: 1.75em)
+        set text(size: 17.28pt)
         (emph(it.body))
       }
         + if it.outlined {
           emph[
             #v(0.9em, weak: true)
             #if it.numbering != none and it.outlined {context [
-              #h(0.125em)#smallcaps[Chapter] #counter(heading).display(it.numbering)
+              #set text(size: 12pt)
+              #smallcaps[Chapter] #counter(heading).display(it.numbering)
             ]}
           ]
         },
@@ -165,25 +156,10 @@
   }
 
   // Section
-  show heading.where(level: 2): it => {
-    set text(size: 1.1em)
-    v(2em, weak: true)
-    heading-func(use-line: true, it)
-    v(0.75em, weak: true)
-  }
+  show heading.where(level: 2): it => heading-func(14.4pt, 18pt, 12pt, it)
 
   // Sub-section
-  show heading.where(level: 3): it => {
-    set text(size: 1.05em)
-    v(2em, weak: true)
-    heading-func(it)
-    v(0.75em, weak: true)
-  }
-
-  // Sub-sub-section
-  show heading.where(level: 4): it => {
-    heading-func(it)
-  }
+  show heading.where(level: 3): it => heading-func(12pt, 17pt, 8pt, it)
 
   // Styles for all headings
   show heading: it => {
@@ -192,9 +168,9 @@
       hyphenate: false,
       weight: "regular",
     )
-    it
+    if it.level >= 4 { heading-func(11pt, 17pt, 8pt, it) } else { it }
   }
-  set heading(numbering: "1.1.1a")
+  set heading(numbering: "1.1")
 
   body
 }
